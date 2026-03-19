@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DTX Office Interiors</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --deep: #111111;
+    --orange: #FF5500;
+    --orange-hot: #FF6B1A;
+    --orange-dim: #cc4400;
+    --white: #f5f0eb;
+    --grey: #888;
+    --light-grey: #1a1a1a;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* ───────────── DOOR ANIMATION ───────────── */
+  #door-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    pointer-events: all;
+  }
+
+  .door {
+    width: 50%;
+    height: 100%;
+    background: #0d0d0d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 1.1s cubic-bezier(0.77, 0, 0.18, 1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .door-left {
+    transform-origin: left center;
+    border-right: 1px solid #1a1a1a;
+  }
+
+  .door-right {
+    transform-origin: right center;
+    border-left: 1px solid #1a1a1a;
+  }
+
+  /* Door panel details */
+  .door::before {
+    content: '';
+    position: absolute;
+    inset: 20px;
+    border: 1px solid #222;
+  }
+
+  .door::after {
+    content: '';
+    position: absolute;
+    inset: 40px;
+    border: 1px solid #1a1a1a;
+  }
+
+  .door-logo {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    z-index: 1;
+  }
+
+  .door-left .door-logo {
+    left: 70%;
+  }
+
+  .door-right .door-logo {
+    left: 30%;
+  }
+
+  .door-dtx {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(60px, 10vw, 120px);
+    color: var(--white);
+    letter-spacing: 0.1em;
+    line-height: 1;
+  }
+
+  .door-left .door-dtx { color: var(--orange); }
+  .door-right .door-dtx { color: var(--white); opacity: 0.1; }
+
+  .door-handle {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 6px;
+    height: 60px;
+    background: var(--orange);
+    border-radius: 3px;
+  }
+
+  .door-left .door-handle { right: 24px; }
+  .door-right .door-handle { left: 24px; }
+
+  /* Horizontal lines on door */
+  .door-lines {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 60px 20px;
+    opacity: 0.06;
+  }
+
+  .door-line {
+    height: 1px;
+    background: var(--white);
+    width: 100%;
+  }
+
+  #door-overlay.open .door-left {
+    transform: perspective(1200px) rotateY(-100deg);
+  }
+
+  #door-overlay.open .door-right {
+    transform: perspective(1200px) rotateY(100deg);
+  }
+
+  #door-overlay.gone {
+    pointer-events: none;
+  }
+
+  .door-tagline {
+    position: absolute;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--grey);
+    white-space: nowrap;
+  }
+
+  /* ───────────── NAV ───────────── */
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 48px;
+    height: 72px;
+    background: rgba(10,10,10,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255,85,0,0.15);
+  }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 0.12em;
+    color: var(--white);
+    text-decoration: none;
+  }
+
+  .nav-logo span { color: var(--orange); }
+
+  .nav-contact {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--grey);
+    text-decoration: none;
+    transition: color 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .nav-contact a {
+    color: var(--white);
+    text-decoration: none;
+    transition: color 0.2s;
+    padding-bottom: 3px;
+    border-bottom: 1px solid var(--orange);
+  }
+
+  .nav-contact a:hover { color: var(--orange); }
+
+  .nav-cta {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--black);
+    background: var(--orange);
+    border: none;
+    padding: 10px 24px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.2s;
+    font-weight: 600;
+  }
+
+  .nav-cta:hover { background: var(--orange-hot); }
+
+  /* ───────────── HERO ───────────── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 120px 48px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,85,0,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,85,0,0.04) 1px, transparent 1px);
+    background-size: 80px 80px;
+    pointer-events: none;
+  }
+
+  .hero-bg-gradient {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 80% 40%, rgba(255,85,0,0.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.8s 1.6s ease forwards;
+  }
+
+  .hero-headline {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(72px, 11vw, 160px);
+    line-height: 0.9;
+    letter-spacing: 0.02em;
+    max-width: 900px;
+    opacity: 0;
+    animation: fadeUp 0.9s 1.8s ease forwards;
+  }
+
+  .hero-headline .accent { color: var(--orange); }
+
+  .hero-sub {
+    font-size: 17px;
+    font-weight: 300;
+    color: rgba(245,240,235,0.65);
+    max-width: 520px;
+    line-height: 1.7;
+    margin-top: 32px;
+    opacity: 0;
+    animation: fadeUp 0.9s 2.0s ease forwards;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 16px;
+    margin-top: 44px;
+    opacity: 0;
+    animation: fadeUp 0.9s 2.2s ease forwards;
+  }
+
+  .btn-primary {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    font-weight: 700;
+    background: var(--orange);
+    color: var(--black);
+    padding: 16px 36px;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.2s, transform 0.2s;
+  }
+
+  .btn-primary:hover { background: var(--orange-hot); transform: translateY(-2px); }
+
+  .btn-secondary {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    font-weight: 600;
+    background: transparent;
+    color: var(--white);
+    padding: 16px 36px;
+    text-decoration: none;
+    display: inline-block;
+    border: 1px solid rgba(255,255,255,0.2);
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .btn-secondary:hover { border-color: var(--orange); color: var(--orange); }
+
+  .hero-stat-row {
+    display: flex;
+    gap: 60px;
+    margin-top: 80px;
+    padding-top: 40px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    opacity: 0;
+    animation: fadeUp 0.9s 2.4s ease forwards;
+  }
+
+  .hero-stat .number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    color: var(--orange);
+    letter-spacing: 0.05em;
+    line-height: 1;
+  }
+
+  .hero-stat .label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--grey);
+    margin-top: 4px;
+  }
+
+  /* ───────────── SECTION SHARED ───────────── */
+  section { position: relative; }
+
+  .section-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 120px 48px;
+  }
+
+  .section-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-label::before {
+    content: '';
+    display: inline-block;
+    width: 24px;
+    height: 2px;
+    background: var(--orange);
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(44px, 6vw, 80px);
+    line-height: 1;
+    letter-spacing: 0.02em;
+  }
+
+  /* ───────────── ABOUT ───────────── */
+  #about {
+    background: var(--deep);
+  }
+
+  #about .section-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .about-left .section-title {
+    margin-bottom: 32px;
+  }
+
+  .about-body {
+    font-size: 16px;
+    line-height: 1.8;
+    color: rgba(245,240,235,0.7);
+    margin-bottom: 20px;
+  }
+
+  .about-right {
+    position: relative;
+  }
+
+  .about-accent-box {
+    background: var(--orange);
+    padding: 48px;
+    position: relative;
+  }
+
+  .about-accent-box::before {
+    content: '';
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: -12px;
+    bottom: -12px;
+    border: 1px solid rgba(255,85,0,0.3);
+    z-index: -1;
+  }
+
+  .about-accent-box p {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--black);
+    letter-spacing: 0.01em;
+  }
+
+  .about-accent-box strong {
+    font-weight: 700;
+    display: block;
+    font-size: 28px;
+    margin-bottom: 12px;
+  }
+
+  /* ───────────── SERVICES ───────────── */
+  #services {
+    background: var(--black);
+  }
+
+  .services-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 64px;
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: rgba(255,255,255,0.06);
+  }
+
+  .service-card {
+    background: var(--black);
+    padding: 48px 40px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+
+  .service-card::before { display: none; }
+
+  .service-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.3em;
+    color: var(--orange);
+    opacity: 0.6;
+    margin-bottom: 20px;
+  }
+
+  .service-icon {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 20px;
+    opacity: 0.8;
+  }
+
+  .service-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    color: var(--white);
+  }
+
+  .service-desc {
+    font-size: 14px;
+    line-height: 1.75;
+    color: rgba(245,240,235,0.8);
+  }
+
+  /* ───────────── TESTIMONIAL ───────────── */
+  #testimonial {
+    background: var(--orange);
+    padding: 0;
+  }
+
+  #testimonial .section-inner {
+    padding: 100px 48px;
+    text-align: center;
+  }
+
+  .testimonial-quote {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(22px, 3.5vw, 38px);
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--black);
+    max-width: 900px;
+    margin: 0 auto 40px;
+    letter-spacing: 0.01em;
+  }
+
+  .testimonial-quote::before {
+    content: '\201C';
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 80px;
+    line-height: 0.6;
+    display: block;
+    margin-bottom: 20px;
+    opacity: 0.3;
+  }
+
+  .testimonial-attribution {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: rgba(10,10,10,0.6);
+  }
+
+  /* ───────────── FOOTER ───────────── */
+  footer {
+    background: #070707;
+    border-top: 1px solid rgba(255,85,0,0.15);
+  }
+
+  .footer-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 60px 48px 40px;
+  }
+
+  .footer-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 48px;
+    padding-bottom: 48px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 0.12em;
+    color: var(--white);
+  }
+
+  .footer-logo span { color: var(--orange); }
+
+  .footer-tagline {
+    font-size: 13px;
+    color: var(--grey);
+    margin-top: 8px;
+    letter-spacing: 0.05em;
+  }
+
+  .footer-contact {
+    text-align: right;
+  }
+
+  .footer-contact a {
+    display: block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    letter-spacing: 0.1em;
+    color: var(--white);
+    text-decoration: none;
+    margin-bottom: 8px;
+    transition: color 0.2s;
+  }
+
+  .footer-contact a:hover { color: var(--orange); }
+
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-copy {
+    font-size: 12px;
+    color: rgba(255,255,255,0.25);
+    letter-spacing: 0.05em;
+  }
+
+  .footer-credit {
+    font-size: 12px;
+    color: rgba(255,255,255,0.2);
+    letter-spacing: 0.05em;
+  }
+
+  .footer-credit a {
+    color: rgba(255,85,0,0.5);
+    text-decoration: none;
+  }
+
+  /* ───────────── ANIMATIONS ───────────── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.3; }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ───────────── BURN-IN TICKER ───────────── */
+  .burn-strip {
+    background: #0d0d0d;
+    border-top: 1px solid rgba(255,85,0,0.2);
+    border-bottom: 1px solid rgba(255,85,0,0.2);
+    padding: 28px 48px;
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .burn-strip::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 50%, rgba(255,85,0,0.04) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .burn-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--orange);
+    opacity: 0.6;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .burn-divider {
+    width: 1px;
+    height: 28px;
+    background: rgba(255,85,0,0.25);
+    flex-shrink: 0;
+  }
+
+  .burn-stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    overflow: hidden;
+  }
+
+  .burn-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    color: var(--orange);
+    opacity: 0.45;
+    letter-spacing: 0.15em;
+    flex-shrink: 0;
+    min-width: 28px;
+  }
+
+  .burn-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 30px;
+    letter-spacing: 0.12em;
+    color: var(--white);
+    white-space: nowrap;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+  }
+
+  .burn-char {
+    display: inline-block;
+    opacity: 0;
+  }
+
+  .burn-char.lit {
+    animation: charBurn 0.08s ease forwards;
+  }
+
+  .burn-char.cooling {
+    animation: charCool 1.2s ease forwards;
+  }
+
+  @keyframes charBurn {
+    0%   { opacity: 0; color: #fff; text-shadow: 0 0 12px #FF5500, 0 0 30px #FF5500, 0 0 60px #ff8800; }
+    40%  { opacity: 1; color: #ffddbb; text-shadow: 0 0 8px #FF5500, 0 0 20px #FF4400; }
+    100% { opacity: 1; color: var(--white); text-shadow: 0 0 4px rgba(255,85,0,0.3); }
+  }
+
+  @keyframes charCool {
+    0%   { opacity: 1; color: var(--white); text-shadow: 0 0 4px rgba(255,85,0,0.3); }
+    60%  { opacity: 0.4; }
+    100% { opacity: 0; }
+  }
+
+  .burn-progress {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+    margin-left: auto;
+    align-items: center;
+  }
+
+  .burn-pip {
+    width: 20px;
+    height: 2px;
+    background: rgba(255,85,0,0.2);
+    transition: background 0.4s;
+  }
+
+  .burn-pip.active {
+    background: var(--orange);
+  }
+
+  /* ───────────── RESPONSIVE ───────────── */
+  @media (max-width: 900px) {
+    nav { padding: 0 24px; }
+    .nav-contact { display: none; }
+
+    #hero { padding: 100px 24px 60px; }
+    .hero-stat-row { gap: 32px; flex-wrap: wrap; }
+
+    #about .section-inner {
+      grid-template-columns: 1fr;
+      gap: 48px;
+    }
+
+    .services-header { flex-direction: column; gap: 20px; align-items: flex-start; }
+    .services-grid { grid-template-columns: 1fr; }
+
+    .section-inner { padding: 80px 24px; }
+
+    .footer-top { flex-direction: column; gap: 32px; }
+    .footer-contact { text-align: left; }
+    .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── DOORS ─── -->
+<div id="door-overlay">
+  <div class="door door-left">
+    <div class="door-lines">
+      <div class="door-line"></div><div class="door-line"></div>
+      <div class="door-line"></div><div class="door-line"></div>
+      <div class="door-line"></div><div class="door-line"></div>
+    </div>
+    <div class="door-logo">
+      <span class="door-dtx">DTX</span>
+    </div>
+    <div class="door-handle"></div>
+    <div class="door-tagline">Office Interiors</div>
+  </div>
+  <div class="door door-right">
+    <div class="door-lines">
+      <div class="door-line"></div><div class="door-line"></div>
+      <div class="door-line"></div><div class="door-line"></div>
+      <div class="door-line"></div><div class="door-line"></div>
+    </div>
+    <div class="door-handle"></div>
+  </div>
+</div>
+
+<!-- ─── NAV ─── -->
+<nav>
+  <a href="#" class="nav-logo">DT<span>X</span></a>
+  <div class="nav-contact">
+    <a href="tel:03332311007">0333 231 1007</a>
+    <a href="mailto:info@dtx.co.uk">info@dtx.co.uk</a>
+  </div>
+  <a href="mailto:info@dtx.co.uk" class="nav-cta">Get In Touch</a>
+</nav>
+
+<!-- ─── HERO ─── -->
+<section id="hero">
+  <div class="hero-bg-grid"></div>
+  <div class="hero-bg-gradient"></div>
+  <div style="position:relative;z-index:2;max-width:1280px;margin:0 auto;width:100%;">
+    <div class="hero-eyebrow">DTX Office Interiors — London</div>
+    <h1 class="hero-headline">
+      Creating<br>Spaces That<br><span class="accent">Work For You</span>
+    </h1>
+    <p class="hero-sub">Whether you're setting up a new office, relocating, or refreshing your space, DTX takes care of everything so you can focus on what you do best.</p>
+    <div class="hero-actions">
+      <a href="mailto:info@dtx.co.uk" class="btn-primary">Start Your Project</a>
+      <a href="#services" class="btn-secondary">Our Services</a>
+    </div>
+    <div class="hero-stat-row">
+      <div class="hero-stat">
+        <div class="number">6</div>
+        <div class="label">Core Services</div>
+      </div>
+      <div class="hero-stat">
+        <div class="number">100%</div>
+        <div class="label">End-to-End</div>
+      </div>
+      <div class="hero-stat">
+        <div class="number">0</div>
+        <div class="label">Disruption to Your Business</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── BURN-IN TICKER ─── -->
+<div class="burn-strip">
+  <div class="burn-label">Services</div>
+  <div class="burn-divider"></div>
+  <div class="burn-stage">
+    <div class="burn-number" id="burnNum">01</div>
+    <div class="burn-text" id="burnText"></div>
+  </div>
+  <div class="burn-progress" id="burnPips"></div>
+</div>
+
+<!-- ─── ABOUT ─── -->
+<section id="about">
+  <div class="section-inner">
+    <div class="about-left reveal">
+      <div class="section-label">About DTX</div>
+      <h2 class="section-title">More Than Just<br>Aesthetics</h2>
+      <p class="about-body">We believe that a well designed office isn't just about the aesthetics. It's about creating a space to enhance productivity, collaboration, and employee wellbeing.</p>
+      <p class="about-body">Whether you're moving, refurbishing, or upgrading your technology, we take care of everything. Let's create a workspace that works for you, allowing you to focus on running your business.</p>
+      <a href="mailto:info@dtx.co.uk" class="btn-primary" style="margin-top:20px;display:inline-block;">Contact Us</a>
+    </div>
+    <div class="about-right reveal">
+      <div class="about-accent-box">
+        <p><strong>Transforming Workspaces Seamlessly</strong>One partner. One process. Every detail managed — from first concept through to final handover.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SERVICES ─── -->
+<section id="services">
+  <div class="section-inner">
+    <div class="services-header reveal">
+      <div>
+        <div class="section-label">What We Do</div>
+        <h2 class="section-title">Our Services</h2>
+      </div>
+      <a href="mailto:info@dtx.co.uk" class="btn-secondary">Talk to Us</a>
+    </div>
+    <div class="services-grid">
+
+      <div class="service-card reveal">
+        <div class="service-number">01</div>
+        <div class="service-title">Fit-Out & Refurb</div>
+        <p class="service-desc">Upgrade your space with a professional fit out that enhances productivity and reflects your brand. Whether it's a full office transformation or a minor refresh, we handle every detail.</p>
+      </div>
+
+      <div class="service-card reveal">
+        <div class="service-number">02</div>
+        <div class="service-title">Technology</div>
+        <p class="service-desc">Support your team's collaboration and efficiency with cutting edge technology. We design and install solutions tailored to your business needs.</p>
+      </div>
+
+      <div class="service-card reveal">
+        <div class="service-number">03</div>
+        <div class="service-title">Furniture Solutions</div>
+        <p class="service-desc">A well designed office needs the right furniture to bring it to life. We supply and install stylish, comfortable, and functional furniture that fits your space, your team, and your budget.</p>
+      </div>
+
+      <div class="service-card reveal">
+        <div class="service-number">04</div>
+        <div class="service-title">Relocations</div>
+        <p class="service-desc">Moving office? We make it stress free. From planning to unpacking, we handle the entire process, ensuring minimal disruption to your business.</p>
+      </div>
+
+      <div class="service-card reveal">
+        <div class="service-number">05</div>
+        <div class="service-title">Decor & Branding</div>
+        <p class="service-desc">Your office should reflect your brand and inspire your team. We create engaging environments with bespoke decor and branding solutions.</p>
+      </div>
+
+      <div class="service-card reveal">
+        <div class="service-number">06</div>
+        <div class="service-title">Dilapidation</div>
+        <p class="service-desc">Handing back your office? We ensure your space meets all lease return requirements, saving you from unexpected costs and legal headaches.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ─── TESTIMONIAL ─── -->
+<section id="testimonial">
+  <div class="section-inner">
+    <blockquote class="testimonial-quote reveal">
+      DTX completely transformed our office. The new layout, furniture, and smart meeting rooms have made a huge difference in how our team collaborates. The entire process was seamless — their attention to detail was outstanding.
+    </blockquote>
+    <p class="testimonial-attribution reveal">— Verified Client</p>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div>
+        <div class="footer-logo">DT<span>X</span></div>
+        <p class="footer-tagline">Office Interiors — Creating Spaces That Work For You</p>
+      </div>
+      <div class="footer-contact">
+        <a href="tel:03332311007">0333 231 1007</a>
+        <a href="mailto:info@dtx.co.uk">info@dtx.co.uk</a>
+        <a href="https://dtx.co.uk">dtx.co.uk</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">Copyright 2025 — DTX Ltd</p>
+      <p class="footer-credit">Designed by <a href="https://nxtgenit.co.uk">Nxt Gen IT</a></p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ─── DOOR OPEN ───
+  window.addEventListener('load', () => {
+    const overlay = document.getElementById('door-overlay');
+    setTimeout(() => {
+      overlay.classList.add('open');
+      setTimeout(() => {
+        overlay.classList.add('gone');
+        overlay.style.display = 'none';
+      }, 1400);
+    }, 900);
+  });
+
+  // ─── SCROLL REVEAL ───
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  reveals.forEach(el => observer.observe(el));
+
+  // ─── BURN-IN TICKER ───
+  const burnServices = [
+    { num: '01', label: 'Fit-Out & Refurb' },
+    { num: '02', label: 'Technology' },
+    { num: '03', label: 'Furniture Solutions' },
+    { num: '04', label: 'Relocations' },
+    { num: '05', label: 'Decor & Branding' },
+    { num: '06', label: 'Dilapidation' },
+  ];
+
+  const burnText = document.getElementById('burnText');
+  const burnNum  = document.getElementById('burnNum');
+  const burnPips = document.getElementById('burnPips');
+
+  // Build pips
+  burnServices.forEach((_, i) => {
+    const pip = document.createElement('div');
+    pip.className = 'burn-pip' + (i === 0 ? ' active' : '');
+    pip.id = 'pip' + i;
+    burnPips.appendChild(pip);
+  });
+
+  let current = 0;
+  let burnTimer = null;
+
+  function burnIn(service, index) {
+    // Update number and pips
+    burnNum.textContent = service.num;
+    document.querySelectorAll('.burn-pip').forEach((p, i) => {
+      p.classList.toggle('active', i === index);
+    });
+
+    // Build char spans
+    burnText.innerHTML = '';
+    const chars = service.label.split('').map(ch => {
+      const span = document.createElement('span');
+      span.className = 'burn-char';
+      span.textContent = ch === ' ' ? ' ' : ch;
+      burnText.appendChild(span);
+      return span;
+    });
+
+    // Stagger light each char
+    const charDelay = 55; // ms between chars
+    chars.forEach((span, i) => {
+      setTimeout(() => {
+        span.classList.add('lit');
+      }, i * charDelay);
+    });
+
+    // After all chars lit + hold, cool them off
+    const totalBurn = chars.length * charDelay + 100;
+    const holdTime  = 2200;
+    const coolStart = totalBurn + holdTime;
+
+    setTimeout(() => {
+      chars.forEach((span, i) => {
+        setTimeout(() => {
+          span.classList.remove('lit');
+          span.classList.add('cooling');
+        }, i * 30);
+      });
+    }, coolStart);
+
+    // Queue next
+    const coolDuration = chars.length * 30 + 1200;
+    return coolStart + coolDuration + 200;
+  }
+
+  function runCycle() {
+    const service = burnServices[current];
+    const nextDelay = burnIn(service, current);
+    current = (current + 1) % burnServices.length;
+    burnTimer = setTimeout(runCycle, nextDelay);
+  }
+
+  // Start after doors open
+  setTimeout(runCycle, 2200);
+
+  // ─── SMOOTH SCROLL ───
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  });
+</script>
+</body>
+</html>
